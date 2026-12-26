@@ -172,7 +172,7 @@ export const DiceFace: React.FC<DiceFaceProps> = ({
 
       {/* Render Question Mark "?" before rolling or Recessed Precision Pips after rolling */}
       {isQuestionMark && !isRolling ? (
-        <svg className="w-full h-full p-1 sm:p-1.5" viewBox="0 0 100 100">
+        <svg className="w-full h-full p-0.5 sm:p-1" viewBox="0 0 100 100">
           <defs>
             <radialGradient
               id={`qmGrad-${isLight ? 'w' : 'b'}`}
@@ -223,7 +223,7 @@ export const DiceFace: React.FC<DiceFaceProps> = ({
           </text>
         </svg>
       ) : (
-        <svg className="w-full h-full p-1.5 sm:p-2" viewBox="0 0 100 100">
+        <svg className="w-full h-full p-1" viewBox="0 0 100 100">
           <defs>
             <radialGradient
               id={`pipGrad-${isLight ? 'w' : 'b'}`}
@@ -251,14 +251,14 @@ export const DiceFace: React.FC<DiceFaceProps> = ({
               <circle
                 cx={cx}
                 cy={cy + 1}
-                r={9.5}
+                r={10.5}
                 fill={isLight ? 'rgba(0,0,0,0.3)' : 'rgba(0,0,0,0.8)'}
               />
               {/* Main Pip */}
               <circle
                 cx={cx}
                 cy={cy}
-                r={9.5}
+                r={10.5}
                 fill={`url(#pipGrad-${isLight ? 'w' : 'b'})`}
               />
               {/* Specular sheen inside pip */}

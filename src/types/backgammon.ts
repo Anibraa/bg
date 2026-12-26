@@ -1,25 +1,6 @@
 export type Player = 'white' | 'black'; // 'white' = Human/Player 1, 'black' = Computer/Player 2
 
-export type GameMode = 'vs-computer' | 'local-2p' | 'tournament' | 'online';
-
-export interface TournamentPlayer {
-  id: string;
-  name: string;
-  wins: number;
-  losses: number;
-  points: number;
-  gammonsWon: number;
-  backgammonsWon: number;
-}
-
-export interface TournamentMatch {
-  id: string;
-  whitePlayerId: string;
-  blackPlayerId: string;
-  winnerPlayerId?: string;
-  winType?: WinType;
-  round: number;
-}
+export type GameMode = 'vs-computer' | 'local-2p' | 'online';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 

@@ -9,7 +9,6 @@ import {
   WinType,
   AIActiveMove,
   GameMode,
-  TournamentPlayer,
 } from './types/backgammon';
 import {
   createInitialBoard,
@@ -26,7 +25,6 @@ import { Header } from './components/Header';
 import { RulesModal } from './components/RulesModal';
 import { StatsModal } from './components/StatsModal';
 import { GameOverModal } from './components/GameOverModal';
-import { TournamentModal } from './components/TournamentModal';
 import { PlayerNamesModal } from './components/PlayerNamesModal';
 import { OnlineLobbyModal } from './components/OnlineLobbyModal';
 import {
@@ -39,7 +37,6 @@ import {
 import { LogOut } from 'lucide-react';
 
 const STATS_STORAGE_KEY = 'bg_master_stats';
-const TOURNAMENT_PLAYERS_KEY = 'bg_tournament_players';
 const LOCAL_SCORES_KEY = 'bg_local_scores';
 const P1_NAME_KEY = 'bg_player1_name';
 const P2_NAME_KEY = 'bg_player2_name';
@@ -55,13 +52,6 @@ const DEFAULT_STATS: GameStats = {
   currentStreak: 0,
   bestStreak: 0,
 };
-
-const DEFAULT_TOURNAMENT_PLAYERS: TournamentPlayer[] = [
-  { id: 'p1', name: 'Spieler 1', wins: 0, losses: 0, points: 0, gammonsWon: 0, backgammonsWon: 0 },
-  { id: 'p2', name: 'Spieler 2', wins: 0, losses: 0, points: 0, gammonsWon: 0, backgammonsWon: 0 },
-  { id: 'p3', name: 'Spieler 3', wins: 0, losses: 0, points: 0, gammonsWon: 0, backgammonsWon: 0 },
-  { id: 'p4', name: 'Spieler 4', wins: 0, losses: 0, points: 0, gammonsWon: 0, backgammonsWon: 0 },
-];
 
 export default function App() {
   // Game Mode & Multiplayer Setup
@@ -87,19 +77,6 @@ export default function App() {
   const [onlineRole, setOnlineRole] = useState<'white' | 'black' | 'spectator' | null>(null);
   const [isOnlineConnecting, setIsOnlineConnecting] = useState<boolean>(false);
   const [isHostWaiting, setIsHostWaiting] = useState<boolean>(false);
-
-  // Tournament State (for 2-8 players)
-  const [tournamentPlayers, setTournamentPlayers] = useState<TournamentPlayer[]>(() => {
-    try {
-      const s = localStorage.getItem(TOURNAMENT_PLAYERS_KEY);
-      return s ? JSON.parse(s) : DEFAULT_TOURNAMENT_PLAYERS;
-    } catch {
-      return DEFAULT_TOURNAMENT_PLAYERS;
-    }
-  });
-  const [tournamentWhiteId, setTournamentWhiteId] = useState<string>('p1');
-  const [tournamentBlackId, setTournamentBlackId] = useState<string>('p2');
-  const [tournamentTargetPoints, setTournamentTargetPoints] = useState<number>(5);
 
   // Game Board & Core State
   const [board, setBoard] = useState<BoardState>(createInitialBoard);
@@ -148,7 +125,6 @@ export default function App() {
   const [isRulesOpen, setIsRulesOpen] = useState<boolean>(false);
   const [isStatsOpen, setIsStatsOpen] = useState<boolean>(false);
   const [isGameOverOpen, setIsGameOverOpen] = useState<boolean>(false);
-  const [isTournamentOpen, setIsTournamentOpen] = useState<boolean>(false);
   const [isPlayerNamesOpen, setIsPlayerNamesOpen] = useState<boolean>(false);
 
   // Persistent Stats (Single player against computer)
@@ -755,35 +731,6 @@ export default function App() {
           } catch {}
           return next;
         });
-      } else if (gameMode === 'tournament') {
-        const winnerId = winPlayer === 'white' ? tournamentWhiteId : tournamentBlackId;
-        const loserId = winPlayer === 'white' ? tournamentBlackId : tournamentWhiteId;
-        const ptsAwarded = victoryType === 'backgammon' ? 3 : victoryType === 'gammon' ? 2 : 1;
-
-        setTournamentPlayers((prev) => {
-          const next = prev.map((p) => {
-            if (p.id === winnerId) {
-              return {
-                ...p,
-                wins: p.wins + 1,
-                points: p.points + ptsAwarded,
-                gammonsWon: p.gammonsWon + (victoryType === 'gammon' ? 1 : 0),
-                backgammonsWon: p.backgammonsWon + (victoryType === 'backgammon' ? 1 : 0),
-              };
-            }
-            if (p.id === loserId) {
-              return {
-                ...p,
-                losses: p.losses + 1,
-              };
-            }
-            return p;
-          });
-          try {
-            localStorage.setItem(TOURNAMENT_PLAYERS_KEY, JSON.stringify(next));
-          } catch {}
-          return next;
-        });
       } else if (gameMode === 'online' && onlineRoomId) {
         const activeDice = winPlayer === 'white' ? humanDice : computerDice;
         const remDice = finalDiceRemaining ?? [];
@@ -813,8 +760,6 @@ export default function App() {
       gameMode,
       humanDice,
       onlineRoomId,
-      tournamentBlackId,
-      tournamentWhiteId,
       updateStats,
     ]
   );
@@ -1423,9 +1368,6 @@ export default function App() {
 
     if (mode === 'online') {
       setIsOnlineLobbyOpen(true);
-    } else if (mode === 'tournament') {
-      handleNewGame();
-      setIsTournamentOpen(true);
     } else if (mode === 'local-2p') {
       handleNewGame();
       setStatusMessage(
@@ -1528,66 +1470,6 @@ export default function App() {
     sound.playClick();
   };
 
-  // Tournament Player Management
-  const handleAddTournamentPlayer = (name: string) => {
-    const newPlayer: TournamentPlayer = {
-      id: `p_${Date.now()}`,
-      name,
-      wins: 0,
-      losses: 0,
-      points: 0,
-      gammonsWon: 0,
-      backgammonsWon: 0,
-    };
-    setTournamentPlayers((prev) => {
-      const next = [...prev, newPlayer];
-      try {
-        localStorage.setItem(TOURNAMENT_PLAYERS_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const handleRemoveTournamentPlayer = (id: string) => {
-    setTournamentPlayers((prev) => {
-      const next = prev.filter((p) => p.id !== id);
-      try {
-        localStorage.setItem(TOURNAMENT_PLAYERS_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const handleResetTournament = () => {
-    setTournamentPlayers((prev) => {
-      const next = prev.map((p) => ({
-        ...p,
-        wins: 0,
-        losses: 0,
-        points: 0,
-        gammonsWon: 0,
-        backgammonsWon: 0,
-      }));
-      try {
-        localStorage.setItem(TOURNAMENT_PLAYERS_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
-  };
-
-  const handleStartTournamentMatch = () => {
-    const pWhite = tournamentPlayers.find((p) => p.id === tournamentWhiteId);
-    const pBlack = tournamentPlayers.find((p) => p.id === tournamentBlackId);
-    if (pWhite) setPlayer1Name(pWhite.name);
-    if (pBlack) setPlayer2Name(pBlack.name);
-
-    setIsTournamentOpen(false);
-    handleNewGame();
-    setStatusMessage(
-      `Turniermatch: ${pWhite?.name || 'Weiß'} vs. ${pBlack?.name || 'Schwarz'}. Bitte würfeln!`
-    );
-  };
-
   return (
     <div
       className={`fixed inset-0 w-full h-[100dvh] overflow-hidden bg-stone-950 text-stone-100 flex flex-col justify-between selection:bg-amber-500 selection:text-stone-950 ${
@@ -1624,7 +1506,6 @@ export default function App() {
         }}
         onSelectGameMode={handleSelectGameMode}
         onOpenPlayerNames={() => setIsPlayerNamesOpen(true)}
-        onOpenTournament={() => setIsTournamentOpen(true)}
         onOpenOnlineLobby={() => setIsOnlineLobbyOpen(true)}
         onLeaveOnlineRoom={handleLeaveOnlineRoom}
         onToggleNumbers={() => {
@@ -1755,23 +1636,6 @@ export default function App() {
         player2Name={activeBlackName}
         onRematch={handleNewGame}
         onClose={() => setIsGameOverOpen(false)}
-      />
-      <TournamentModal
-        isOpen={isTournamentOpen}
-        players={tournamentPlayers}
-        whitePlayerId={tournamentWhiteId}
-        blackPlayerId={tournamentBlackId}
-        targetPoints={tournamentTargetPoints}
-        onClose={() => setIsTournamentOpen(false)}
-        onAddPlayer={handleAddTournamentPlayer}
-        onRemovePlayer={handleRemoveTournamentPlayer}
-        onSelectMatchup={(wId, bId) => {
-          setTournamentWhiteId(wId);
-          setTournamentBlackId(bId);
-        }}
-        onSetTargetPoints={setTournamentTargetPoints}
-        onResetTournament={handleResetTournament}
-        onStartMatch={handleStartTournamentMatch}
       />
       <PlayerNamesModal
         isOpen={isPlayerNamesOpen}

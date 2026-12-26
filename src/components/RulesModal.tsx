@@ -34,12 +34,12 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div className="relative w-full max-w-4xl bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
         {/* Header */}
-        <div className="px-5 py-3.5 border-b border-stone-800 flex items-center justify-between bg-stone-950/80">
+        <div className="px-4 sm:px-5 py-2.5 sm:py-3.5 border-b border-stone-800 flex items-center justify-between bg-stone-950/80 shrink-0">
           <div className="flex items-center gap-2.5">
-            <BookOpen className="w-5 h-5 text-amber-400" />
-            <h2 className="text-base sm:text-lg font-bold text-stone-100">
+            <BookOpen className="w-5 h-5 text-amber-400 shrink-0" />
+            <h2 className="text-sm sm:text-lg font-bold text-stone-100">
               Interaktive Backgammon Spielregeln
             </h2>
           </div>
@@ -51,26 +51,26 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
           </button>
         </div>
 
-        {/* Clickable Topics Navigation Bar */}
-        <div className="flex items-center gap-1.5 p-2 bg-stone-950/40 border-b border-stone-800/80 overflow-x-auto scrollbar-none">
+        {/* Clickable Topics Navigation Bar: single row on tablet/laptop (md+), balanced 3x2 / 2x3 grid on mobile */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-nowrap md:items-center md:justify-between gap-1.5 p-2 bg-stone-950/40 border-b border-stone-800/80 shrink-0">
           {topics.map((t) => (
             <button
               key={t.id}
               onClick={() => setActiveTopic(t.id)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+              className={`px-2 md:px-2.5 py-1.5 rounded-xl text-[11px] lg:text-xs font-semibold flex items-center justify-center md:justify-start gap-1 whitespace-nowrap transition-all cursor-pointer md:flex-1 ${
                 activeTopic === t.id
                   ? 'bg-amber-500 text-stone-950 shadow-md font-bold'
                   : 'bg-stone-800/70 text-stone-400 hover:text-stone-200 hover:bg-stone-800 border border-stone-700/50'
               }`}
             >
-              {t.icon}
-              <span>{t.label}</span>
+              <span className="shrink-0">{t.icon}</span>
+              <span className="truncate">{t.label}</span>
             </button>
           ))}
         </div>
 
         {/* Interactive Topic Content */}
-        <div className="p-5 overflow-y-auto space-y-4 text-sm text-stone-300 leading-relaxed">
+        <div className="flex-1 min-h-0 p-4 sm:p-5 overflow-y-auto space-y-4 text-sm text-stone-300 leading-relaxed">
           {activeTopic === 'goal' && (
             <div className="space-y-4 animate-in fade-in duration-150">
               <div className="bg-stone-800/50 border border-stone-700/60 rounded-xl p-4">
@@ -201,7 +201,7 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
                     </p>
                     <p className="text-stone-400 mt-1">
                       Weiß würfelt im gegnerischen Heimfeld (Punkte 19–24) ein: z.B. mit einer 1 auf Feld 24, mit einer 6
-                      auf Feld 19 (sofern das Feld nicht von $\ge 2$ gegnerischen Steinen blockiert ist).
+                      auf Feld 19 (sofern das Feld nicht von 2 oder mehr gegnerischen Steinen blockiert ist).
                     </p>
                   </div>
                 </div>
@@ -283,13 +283,13 @@ export const RulesModal: React.FC<RulesModalProps> = ({ isOpen, onClose }) => {
         </div>
 
         {/* Footer Navigation */}
-        <div className="px-5 py-3 border-t border-stone-800 bg-stone-950/80 flex items-center justify-between">
+        <div className="px-4 sm:px-5 py-2.5 sm:py-3 border-t border-stone-800 bg-stone-950/80 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-1 text-xs text-stone-400">
-            <span>Klicke auf die oberen Reiter, um mehr zu erfahren.</span>
+            <span className="hidden sm:inline">Klicke auf die oberen Reiter, um mehr zu erfahren.</span>
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer shadow-md"
+            className="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs sm:text-sm rounded-xl transition-colors cursor-pointer shadow-md whitespace-nowrap"
           >
             Verstanden & Schließen
           </button>

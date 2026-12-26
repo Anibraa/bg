@@ -36,8 +36,8 @@ html, body {
 }
 
 .floating-fullscreen-controls {
-  top: max(0.375rem, env(safe-area-inset-top));
-  right: max(0.375rem, env(safe-area-inset-right));
+  top: max(0.25rem, env(safe-area-inset-top));
+  right: max(0.25rem, env(safe-area-inset-right));
 }
 
 /* Main stage as a size container so the board always fits perfectly in portrait & landscape */
@@ -100,20 +100,28 @@ html, body {
   margin-bottom: calc(clamp(17px, min(5.7cqw, 8.6cqh), 45px) * -0.54);
 }
 
-/* Board-proportional dice sizing */
+/* Board-proportional dice sizing (large and crisp on mobile & desktop) */
 .dice-size-sm {
-  width: clamp(20px, min(4.4cqw, 7cqh), 38px);
-  height: clamp(20px, min(4.4cqw, 7cqh), 38px);
+  width: clamp(28px, min(6cqw, 10.5cqh), 44px);
+  height: clamp(28px, min(6cqw, 10.5cqh), 44px);
 }
 
 .dice-size-md {
-  width: clamp(24px, min(5.4cqw, 8.6cqh), 50px);
-  height: clamp(24px, min(5.4cqw, 8.6cqh), 50px);
+  width: clamp(32px, min(7.6cqw, 14.5cqh), 56px);
+  height: clamp(32px, min(7.6cqw, 14.5cqh), 56px);
 }
 
 .dice-size-lg {
-  width: clamp(28px, min(6cqw, 9.4cqh), 56px);
-  height: clamp(28px, min(6cqw, 9.4cqh), 56px);
+  width: clamp(36px, min(8.2cqw, 15.5cqh), 62px);
+  height: clamp(36px, min(8.2cqw, 15.5cqh), 62px);
+}
+
+/* Extra-clear dice size specifically in mobile landscape */
+@media (max-height: 540px) and (orientation: landscape) {
+  .dice-size-md {
+    width: clamp(42px, min(8.2cqw, 15.5cqh), 56px);
+    height: clamp(42px, min(8.2cqw, 15.5cqh), 56px);
+  }
 }
 
 /* Board-proportional central bar & bear-off tray widths */

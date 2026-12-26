@@ -14,7 +14,6 @@ import {
   Play,
   Bot,
   Users,
-  Trophy,
   Globe,
   Menu,
   X,
@@ -45,7 +44,6 @@ interface HeaderProps {
   onSelectDifficulty: (d: Difficulty) => void;
   onSelectGameMode: (mode: GameMode) => void;
   onOpenPlayerNames?: () => void;
-  onOpenTournament?: () => void;
   onOpenOnlineLobby?: () => void;
   onLeaveOnlineRoom?: () => void;
   onToggleNumbers: () => void;
@@ -82,7 +80,6 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectDifficulty,
   onSelectGameMode,
   onOpenPlayerNames,
-  onOpenTournament,
   onOpenOnlineLobby,
   onLeaveOnlineRoom,
   onToggleNumbers,
@@ -190,54 +187,42 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Game Mode Selection */}
           <div className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-stone-400">Spielmodus</span>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="grid grid-cols-3 gap-1.5">
               <button
                 type="button"
                 onClick={() => closeMenuAnd(() => onSelectGameMode('vs-computer'))}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border cursor-pointer transition-colors ${
+                className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border cursor-pointer transition-colors whitespace-nowrap ${
                   gameMode === 'vs-computer'
                     ? 'bg-amber-500 text-stone-950 border-amber-400 font-bold'
                     : 'bg-stone-800/80 text-stone-300 border-stone-700/80 hover:bg-stone-800'
                 }`}
               >
-                <Bot className="w-3.5 h-3.5" />
+                <Bot className="w-3.5 h-3.5 shrink-0" />
                 <span>vs Computer</span>
               </button>
               <button
                 type="button"
                 onClick={() => closeMenuAnd(() => onSelectGameMode('local-2p'))}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border cursor-pointer transition-colors ${
+                className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border cursor-pointer transition-colors whitespace-nowrap ${
                   gameMode === 'local-2p'
                     ? 'bg-amber-500 text-stone-950 border-amber-400 font-bold'
                     : 'bg-stone-800/80 text-stone-300 border-stone-700/80 hover:bg-stone-800'
                 }`}
               >
-                <Users className="w-3.5 h-3.5" />
+                <Users className="w-3.5 h-3.5 shrink-0" />
                 <span>2 Spieler</span>
               </button>
               <button
                 type="button"
                 onClick={() => closeMenuAnd(() => onSelectGameMode('online'))}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border cursor-pointer transition-colors ${
+                className={`py-2 px-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1 border cursor-pointer transition-colors whitespace-nowrap ${
                   gameMode === 'online'
                     ? 'bg-emerald-500 text-stone-950 border-emerald-400 font-bold'
                     : 'bg-stone-800/80 text-stone-300 border-stone-700/80 hover:bg-stone-800'
                 }`}
               >
-                <Globe className="w-3.5 h-3.5" />
+                <Globe className="w-3.5 h-3.5 shrink-0" />
                 <span>Online</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => closeMenuAnd(() => onSelectGameMode('tournament'))}
-                className={`py-2 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border cursor-pointer transition-colors ${
-                  gameMode === 'tournament'
-                    ? 'bg-amber-500 text-stone-950 border-amber-400 font-bold'
-                    : 'bg-stone-800/80 text-stone-300 border-stone-700/80 hover:bg-stone-800'
-                }`}
-              >
-                <Trophy className="w-3.5 h-3.5" />
-                <span>Turnier (2+)</span>
               </button>
             </div>
           </div>
@@ -289,17 +274,6 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Globe className="w-3.5 h-3.5" />
               <span>Online-Lobby öffnen</span>
-            </button>
-          )}
-
-          {gameMode === 'tournament' && onOpenTournament && (
-            <button
-              type="button"
-              onClick={() => closeMenuAnd(onOpenTournament)}
-              className="py-2 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Turniertabelle öffnen</span>
             </button>
           )}
 
@@ -378,28 +352,36 @@ export const Header: React.FC<HeaderProps> = ({
     );
   };
 
-  // 1) COMPACT / MOBILE FULLSCREEN MODE: Zero top header bar! Float only tiny unobtrusive corner controls so the board fills ~100% height.
+  // 1) COMPACT / MOBILE FULLSCREEN MODE: Zero top header bar! Compact icon-only controls tucked tightly at the top-right edge.
   if (isCompactViewport && isFullscreen) {
     return (
       <>
-        <div className="fixed floating-fullscreen-controls z-40 flex items-center gap-1 select-none">
-          {canPass && (
-            <button
-              type="button"
-              onClick={onPass}
-              className="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-lg shadow-lg text-[11px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
-              title="Keine Züge möglich – Zug beenden"
-            >
-              <Play className="w-3 h-3" />
-              <span>Zug beenden</span>
-            </button>
-          )}
+        <div className="fixed floating-fullscreen-controls z-40 flex flex-col items-end gap-1 select-none">
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            className="w-7 h-7 rounded-lg border border-amber-400/90 bg-amber-500/90 hover:bg-amber-400 text-stone-950 shadow-md transition-colors cursor-pointer flex items-center justify-center active:scale-95"
+            title="Vollbild beenden (ESC)"
+            aria-label="Vollbild beenden"
+          >
+            <Minimize className="w-3.5 h-3.5 text-stone-950" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="w-7 h-7 rounded-lg bg-stone-900/75 hover:bg-stone-800 text-stone-200 border border-stone-700/80 shadow-md flex items-center justify-center cursor-pointer backdrop-blur-xs active:scale-95"
+            title="Menü öffnen"
+            aria-label="Menü öffnen"
+          >
+            <Menu className="w-3.5 h-3.5" />
+          </button>
 
           {canUndo && (
             <button
               type="button"
               onClick={onUndo}
-              className="w-8 h-8 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-amber-300 border border-stone-700/90 shadow-lg flex items-center justify-center cursor-pointer backdrop-blur-xs"
+              className="w-7 h-7 rounded-lg bg-stone-900/75 hover:bg-stone-800 text-amber-300 border border-stone-700/80 shadow-md flex items-center justify-center cursor-pointer backdrop-blur-xs active:scale-95"
               title="Zug rückgängig machen"
               aria-label="Zug zurück"
             >
@@ -407,25 +389,17 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(true)}
-            className="w-8 h-8 rounded-lg bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/90 shadow-lg flex items-center justify-center cursor-pointer backdrop-blur-xs"
-            title="Menü öffnen"
-            aria-label="Menü öffnen"
-          >
-            <Menu className="w-4 h-4" />
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleFullscreen}
-            className="px-2.5 h-8 rounded-lg border border-amber-400 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold shadow-lg transition-colors cursor-pointer flex items-center gap-1 text-[11px] whitespace-nowrap"
-            title="Vollbild beenden (ESC)"
-          >
-            <Minimize className="w-3.5 h-3.5 text-stone-950 shrink-0" />
-            <span>Vollbild beenden</span>
-          </button>
+          {canPass && (
+            <button
+              type="button"
+              onClick={onPass}
+              className="px-2 py-1 bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold rounded-lg shadow-md text-[10px] flex items-center gap-1 cursor-pointer whitespace-nowrap"
+              title="Keine Züge möglich – Zug beenden"
+            >
+              <Play className="w-3 h-3" />
+              <span>Zug beenden</span>
+            </button>
+          )}
         </div>
 
         {renderMobileMenu()}
@@ -691,18 +665,6 @@ export const Header: React.FC<HeaderProps> = ({
               <Globe className="w-3 h-3" />
               <span>Online</span>
             </button>
-            <button
-              onClick={() => onSelectGameMode('tournament')}
-              className={`px-2 py-0.5 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1 whitespace-nowrap ${
-                gameMode === 'tournament'
-                  ? 'bg-amber-500 text-stone-950 font-bold shadow-sm'
-                  : 'text-stone-400 hover:text-stone-200'
-              }`}
-              title="Turnier & Gruppe (2 bis 8 Spieler mit Tabelle)"
-            >
-              <Trophy className="w-3 h-3" />
-              <span>Turnier (2+)</span>
-            </button>
           </div>
 
           {/* Mode-specific secondary action */}
@@ -766,17 +728,6 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Globe className="w-3 h-3" />
               <span>{onlineRoomId ? `Raum: ${onlineRoomId}` : 'Lobby'}</span>
-            </button>
-          )}
-
-          {gameMode === 'tournament' && onOpenTournament && (
-            <button
-              onClick={onOpenTournament}
-              className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg shadow-sm text-xs font-bold flex items-center gap-1 cursor-pointer transition-all whitespace-nowrap"
-              title="Turniertabelle & Rangliste ansehen"
-            >
-              <Trophy className="w-3 h-3 text-amber-400" />
-              <span>Tabelle</span>
             </button>
           )}
 
