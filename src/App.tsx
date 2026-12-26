@@ -161,6 +161,11 @@ export default function App() {
     }
   });
 
+  // Ensure browser title is Backgammon Champion
+  useEffect(() => {
+    document.title = 'Backgammon Champion';
+  }, []);
+
   // Active human player turn check
   const isHumanTurn =
     gameMode === 'vs-computer'
@@ -510,41 +515,130 @@ export default function App() {
     };
   }, [gameMode, isHostWaiting, onlineRole, onlineRoomId]);
 
-  // Fullscreen (Vollansicht) state and listeners
-  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  // Responsive mobile / compact landscape detection (triggers single slim bar & zero-bar fullscreen)
+  const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1024 || window.innerHeight <= 540 : false
+  );
+
+  useEffect(() => {
+    const updateViewport = () => {
+      setIsCompactViewport(window.innerWidth < 1024 || window.innerHeight <= 540);
+    };
+    window.addEventListener('resize', updateViewport);
+    window.addEventListener('orientationchange', updateViewport);
+    return () => {
+      window.removeEventListener('resize', updateViewport);
+      window.removeEventListener('orientationchange', updateViewport);
+    };
+  }, []);
+
+  // Fullscreen (Vollbild) state: combines native Fullscreen API (Android/Desktop) + Immersive mode fallback (iOS Safari)
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState<boolean>(false);
+  const [isImmersiveFullscreen, setIsImmersiveFullscreen] = useState<boolean>(false);
+  const [showIosFullscreenTip, setShowIosFullscreenTip] = useState<boolean>(false);
+
+  const isFullscreen = isNativeFullscreen || isImmersiveFullscreen;
+
+  const isNativeFullscreenSupported =
+    typeof document !== 'undefined' &&
+    Boolean(
+      document.fullscreenEnabled ||
+        (document as unknown as { webkitFullscreenEnabled?: boolean }).webkitFullscreenEnabled
+    ) &&
+    Boolean(
+      document.documentElement.requestFullscreen ||
+        (document.documentElement as unknown as { webkitRequestFullscreen?: () => Promise<void> })
+          .webkitRequestFullscreen
+    );
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      const nativeActive = Boolean(
+        document.fullscreenElement ||
+          (document as unknown as { webkitFullscreenElement?: Element | null }).webkitFullscreenElement
+      );
+      setIsNativeFullscreen(nativeActive);
+      // If user exits native fullscreen via ESC or Android back button, also exit immersive mode
+      if (!nativeActive) {
+        setIsImmersiveFullscreen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && isImmersiveFullscreen && !document.fullscreenElement) {
+        setIsImmersiveFullscreen(false);
+      }
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
       document.removeEventListener('webkitfullscreenchange', handleFullscreenChange);
+      window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [isImmersiveFullscreen]);
+
+  useEffect(() => {
+    if (!showIosFullscreenTip) return;
+    const timer = window.setTimeout(() => setShowIosFullscreenTip(false), 5500);
+    return () => window.clearTimeout(timer);
+  }, [showIosFullscreenTip]);
 
   const handleToggleFullscreen = useCallback(async () => {
-    try {
-      if (!document.fullscreenElement) {
-        const elem = document.documentElement;
+    const doc = document as unknown as {
+      fullscreenElement?: Element | null;
+      webkitFullscreenElement?: Element | null;
+      exitFullscreen?: () => Promise<void>;
+      webkitExitFullscreen?: () => Promise<void>;
+    };
+    const elem = document.documentElement as unknown as {
+      requestFullscreen?: (options?: { navigationUI?: 'hide' | 'show' | 'auto' }) => Promise<void>;
+      webkitRequestFullscreen?: () => Promise<void>;
+    };
+
+    const currentlyActive = Boolean(
+      doc.fullscreenElement || doc.webkitFullscreenElement || isImmersiveFullscreen
+    );
+
+    if (!currentlyActive) {
+      // Always enable immersive bar-free mode (works even on iOS Safari where native Fullscreen API is unavailable)
+      setIsImmersiveFullscreen(true);
+      let enteredNative = false;
+      try {
         if (elem.requestFullscreen) {
-          await elem.requestFullscreen();
-        } else if ((elem as any).webkitRequestFullscreen) {
-          await (elem as any).webkitRequestFullscreen();
+          await elem.requestFullscreen({ navigationUI: 'hide' });
+          enteredNative = true;
+        } else if (elem.webkitRequestFullscreen) {
+          await elem.webkitRequestFullscreen();
+          enteredNative = true;
         }
-      } else {
-        if (document.exitFullscreen) {
-          await document.exitFullscreen();
-        } else if ((document as any).webkitExitFullscreen) {
-          await (document as any).webkitExitFullscreen();
+      } catch (err) {
+        console.warn('Native fullscreen unavailable, using immersive fullscreen:', err);
+      }
+
+      if (!enteredNative) {
+        window.scrollTo(0, 1);
+        const isStandalone =
+          window.matchMedia?.('(display-mode: standalone)').matches ||
+          Boolean((window.navigator as unknown as { standalone?: boolean }).standalone);
+        if (!isStandalone && isCompactViewport) {
+          setShowIosFullscreenTip(true);
         }
       }
-    } catch (err) {
-      console.warn('Fullscreen toggle request:', err);
+    } else {
+      setIsImmersiveFullscreen(false);
+      setShowIosFullscreenTip(false);
+      try {
+        if (doc.fullscreenElement && doc.exitFullscreen) {
+          await doc.exitFullscreen();
+        } else if (doc.webkitFullscreenElement && doc.webkitExitFullscreen) {
+          await doc.webkitExitFullscreen();
+        }
+      } catch (err) {
+        console.warn('Exit fullscreen request:', err);
+      }
     }
-  }, []);
+  }, [isImmersiveFullscreen, isCompactViewport]);
 
   // Save single-player stats to localStorage
   const updateStats = useCallback((fn: (prev: GameStats) => GameStats) => {
@@ -1495,7 +1589,13 @@ export default function App() {
   };
 
   return (
-    <div className="fixed inset-0 w-full h-full overflow-hidden bg-stone-950 text-stone-100 flex flex-col justify-between p-1 sm:p-1.5 md:p-2 selection:bg-amber-500 selection:text-stone-950">
+    <div
+      className={`fixed inset-0 w-full h-[100dvh] overflow-hidden bg-stone-950 text-stone-100 flex flex-col justify-between selection:bg-amber-500 selection:text-stone-950 ${
+        isCompactViewport && isFullscreen
+          ? 'app-viewport-shell-fullscreen'
+          : 'app-viewport-shell sm:p-1.5 md:p-2'
+      }`}
+    >
       {/* Header Navigation, Scoreboard, In-turn Actions, & Fullscreen */}
       <Header
         difficulty={difficulty}
@@ -1510,6 +1610,8 @@ export default function App() {
         canHint={isHumanTurn && hasRolled && currentDiceRemaining.length > 0}
         canPass={isHumanTurn && hasRolled && (!hasLegalMoves || currentDiceRemaining.length === 0) && gameStatus === 'playing'}
         isFullscreen={isFullscreen}
+        isCompactViewport={isCompactViewport}
+        isNativeFullscreenSupported={isNativeFullscreenSupported}
         statusMessage={statusMessage}
         player1Name={activeWhiteName}
         player2Name={activeBlackName}
@@ -1545,8 +1647,8 @@ export default function App() {
         onToggleFullscreen={handleToggleFullscreen}
       />
 
-      {/* Active Online Match Status Banner (with prominent Beenden / Abbrechen button) */}
-      {gameMode === 'online' && onlineRoomId && (
+      {/* Active Online Match Status Banner (desktop only — on mobile/compact screens integrated into the single header & menu to avoid stacked bars) */}
+      {!isCompactViewport && gameMode === 'online' && onlineRoomId && (
         <div className="w-full max-w-5xl mx-auto px-3 py-1 bg-stone-900/95 border border-emerald-500/50 rounded-xl flex items-center justify-between text-xs my-0.5 shadow-lg backdrop-blur-xs shrink-0">
           <div className="flex items-center gap-2 overflow-hidden">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
@@ -1554,13 +1656,13 @@ export default function App() {
               <span className="font-bold text-emerald-300">
                 Online: <span className="font-mono text-emerald-200 tracking-wider font-black">{onlineRoomId}</span>
               </span>
-              <span className="text-stone-500 hidden sm:inline">•</span>
-              <span className="text-stone-300 hidden sm:inline">
+              <span className="text-stone-500">·</span>
+              <span className="text-stone-300">
                 Du spielst: <strong className="text-stone-100">{onlineRole === 'white' ? 'Weiß (unten)' : 'Schwarz (oben)'}</strong>
               </span>
-              <span className="text-stone-500 hidden sm:inline">•</span>
+              <span className="text-stone-500">·</span>
               <span className="text-amber-300 font-semibold truncate">
-                {isHumanTurn ? '🎯 Du bist am Zug' : '⏳ Gegner ist am Zug...'}
+                {isHumanTurn ? 'Du bist am Zug' : 'Gegner ist am Zug...'}
               </span>
             </div>
           </div>
@@ -1589,8 +1691,19 @@ export default function App() {
         </div>
       )}
 
+      {/* Subtle one-time tip on iPhone Safari when native Fullscreen API is unavailable */}
+      {showIosFullscreenTip && (
+        <button
+          type="button"
+          onClick={() => setShowIosFullscreenTip(false)}
+          className="fixed bottom-2 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] px-3 py-1.5 rounded-xl bg-stone-900/95 border border-amber-500/50 text-stone-200 text-[11px] shadow-xl backdrop-blur-xs text-center cursor-pointer"
+        >
+          Vollbild aktiv · Tipp für iPhone: Teilen → „Zum Home-Bildschirm“ blendet auch die Browser-Leiste aus.
+        </button>
+      )}
+
       {/* Main Backgammon Board Area */}
-      <main className="flex-1 min-h-0 w-full flex items-center justify-center p-0.5 sm:p-1 overflow-hidden">
+      <main className="board-viewport-stage flex-1 min-h-0 w-full flex items-center justify-center p-0.5 sm:p-1 overflow-hidden">
         <Board
           board={board}
           selectedPoint={selectedPoint}

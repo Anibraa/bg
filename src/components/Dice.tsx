@@ -89,9 +89,9 @@ export const DiceFace: React.FC<DiceFaceProps> = ({
   const isLight = diceColor === 'white';
 
   const sizeClasses = {
-    sm: 'w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9',
-    md: 'w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10 lg:w-11 lg:h-11 xl:w-12.5 xl:h-12.5',
-    lg: 'w-9 h-9 sm:w-10 sm:h-10 md:w-11 md:h-11 lg:w-12.5 lg:h-12.5 xl:w-14 xl:h-14',
+    sm: 'dice-size-sm',
+    md: 'dice-size-md',
+    lg: 'dice-size-lg',
   }[size];
 
   return (

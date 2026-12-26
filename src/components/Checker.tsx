@@ -31,9 +31,9 @@ export const Checker: React.FC<CheckerProps> = ({
   const isWhite = player === 'white';
 
   const sizeClasses = {
-    sm: 'w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 lg:w-8 lg:h-8 text-[9px]',
-    md: 'w-6 h-6 sm:w-7 sm:h-7 md:w-8 md:h-8 lg:w-9.5 lg:h-9.5 xl:w-11 xl:h-11 text-[10px] xl:text-xs',
-    lg: 'w-7 h-7 sm:w-8 sm:h-8 md:w-9 md:h-9 lg:w-11 lg:h-11 xl:w-12 xl:h-12 text-xs xl:text-sm',
+    sm: 'checker-size-sm text-[9px]',
+    md: 'checker-size-md text-[10px] xl:text-xs',
+    lg: 'checker-size-lg text-xs xl:text-sm',
   }[size];
 
   return (

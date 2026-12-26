@@ -39,7 +39,7 @@ export const PlayerNamesModal: React.FC<PlayerNamesModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden p-5 sm:p-6 text-stone-100">
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl p-4 sm:p-6 text-stone-100">
         <div className="flex items-center justify-between pb-3 border-b border-stone-800 mb-4">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 border border-amber-500/30">

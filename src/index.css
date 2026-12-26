@@ -2,6 +2,7 @@
 
 html, body {
   height: 100%;
+  height: 100dvh;
   width: 100%;
   margin: 0;
   padding: 0;
@@ -9,10 +10,117 @@ html, body {
   overscroll-behavior: none;
   touch-action: manipulation;
   background-color: #0c0a09;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #root {
   height: 100%;
+  height: 100dvh;
   width: 100%;
   overflow: hidden;
+}
+
+/* Safe-area padding wrapper for notched phones in portrait & landscape */
+.app-viewport-shell {
+  padding-top: max(0.25rem, env(safe-area-inset-top));
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+  padding-left: max(0.25rem, env(safe-area-inset-left));
+  padding-right: max(0.25rem, env(safe-area-inset-right));
+}
+
+.app-viewport-shell-fullscreen {
+  padding-top: max(0.125rem, env(safe-area-inset-top));
+  padding-bottom: max(0.125rem, env(safe-area-inset-bottom));
+  padding-left: max(0.25rem, env(safe-area-inset-left));
+  padding-right: max(0.25rem, env(safe-area-inset-right));
+}
+
+.floating-fullscreen-controls {
+  top: max(0.375rem, env(safe-area-inset-top));
+  right: max(0.375rem, env(safe-area-inset-right));
+}
+
+/* Main stage as a size container so the board always fits perfectly in portrait & landscape */
+.board-viewport-stage {
+  container-type: size;
+}
+
+.board-aspect-frame {
+  container-type: size;
+  width: min(100cqw, calc(100cqh * 16 / 10.5));
+  height: min(100cqh, calc(100cqw * 10.5 / 16));
+}
+
+/* On short landscape phones, allow slightly wider aspect ratio to maximize playable screen area */
+@media (max-height: 500px) and (orientation: landscape) {
+  .board-aspect-frame {
+    width: min(100cqw, calc(100cqh * 16.5 / 9.2));
+    height: min(100cqh, calc(100cqw * 9.2 / 16.5));
+  }
+}
+
+/* Board-proportional checker sizing */
+.checker-size-sm {
+  width: clamp(14px, min(4.5cqw, 6.8cqh), 34px);
+  height: clamp(14px, min(4.5cqw, 6.8cqh), 34px);
+}
+
+.checker-size-md {
+  width: clamp(17px, min(5.7cqw, 8.6cqh), 45px);
+  height: clamp(17px, min(5.7cqw, 8.6cqh), 45px);
+}
+
+.checker-size-lg {
+  width: clamp(20px, min(6.2cqw, 9.2cqh), 50px);
+  height: clamp(20px, min(6.2cqw, 9.2cqh), 50px);
+}
+
+/* Proportional checker stack overlap (top row vs bottom row) */
+.checker-stack-top-normal {
+  margin-top: calc(clamp(17px, min(5.7cqw, 8.6cqh), 45px) * -0.32);
+}
+
+.checker-stack-top-dense {
+  margin-top: calc(clamp(17px, min(5.7cqw, 8.6cqh), 45px) * -0.45);
+}
+
+.checker-stack-top-ultra {
+  margin-top: calc(clamp(17px, min(5.7cqw, 8.6cqh), 45px) * -0.54);
+}
+
+.checker-stack-bottom-normal {
+  margin-bottom: calc(clamp(17px, min(5.7cqw, 8.6cqh), 45px) * -0.32);
+}
+
+.checker-stack-bottom-dense {
+  margin-bottom: calc(clamp(17px, min(5.7cqw, 8.6cqh), 45px) * -0.45);
+}
+
+.checker-stack-bottom-ultra {
+  margin-bottom: calc(clamp(17px, min(5.7cqw, 8.6cqh), 45px) * -0.54);
+}
+
+/* Board-proportional dice sizing */
+.dice-size-sm {
+  width: clamp(20px, min(4.4cqw, 7cqh), 38px);
+  height: clamp(20px, min(4.4cqw, 7cqh), 38px);
+}
+
+.dice-size-md {
+  width: clamp(24px, min(5.4cqw, 8.6cqh), 50px);
+  height: clamp(24px, min(5.4cqw, 8.6cqh), 50px);
+}
+
+.dice-size-lg {
+  width: clamp(28px, min(6cqw, 9.4cqh), 56px);
+  height: clamp(28px, min(6cqw, 9.4cqh), 56px);
+}
+
+/* Board-proportional central bar & bear-off tray widths */
+.board-bar-width {
+  width: clamp(26px, 5.8cqw, 62px);
+}
+
+.board-bearoff-width {
+  width: clamp(34px, 7.6cqw, 82px);
 }

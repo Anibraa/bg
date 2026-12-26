@@ -67,7 +67,7 @@ export const GameOverModal: React.FC<GameOverModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md animate-in fade-in duration-300">
-      <div className="relative w-full max-w-md bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl overflow-hidden text-center p-6 sm:p-8">
+      <div className="relative w-full max-w-md max-h-[90dvh] overflow-y-auto bg-stone-900 border border-stone-800 rounded-2xl shadow-2xl text-center p-5 sm:p-8">
         {/* Glow backdrop */}
         <div
           className={`absolute -top-24 left-1/2 -translate-x-1/2 w-48 h-48 rounded-full blur-3xl pointer-events-none ${

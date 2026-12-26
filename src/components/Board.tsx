@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { BoardState, Player, BoardTheme, AIActiveMove, MoveStep } from '../types/backgammon';
 import { sound } from '../utils/audio';
@@ -380,8 +381,18 @@ export const Board: React.FC<BoardProps> = ({
     const isHint = hintStep && hintStep.from === pointIndex;
     const isAISourceActive = isAISource(pointIndex);
 
-    // Dynamic negative margin for stacks: 6 or more checkers stack a bit tighter so they fit the point length
-    const stackMargin = count >= 6 ? '-19px' : '-16px';
+    // Dynamic proportional overlap class so stacks of 5-8 checkers always fit cleanly inside mobile landscape & desktop
+    const stackClass = isTopRow
+      ? count >= 7
+        ? 'checker-stack-top-ultra'
+        : count >= 5
+        ? 'checker-stack-top-dense'
+        : 'checker-stack-top-normal'
+      : count >= 7
+      ? 'checker-stack-bottom-ultra'
+      : count >= 5
+      ? 'checker-stack-bottom-dense'
+      : 'checker-stack-bottom-normal';
 
     const items = [];
     for (let i = 0; i < visibleCount; i++) {
@@ -396,10 +407,8 @@ export const Board: React.FC<BoardProps> = ({
           key={i}
           className={`transition-transform duration-200 ${
             canInteract ? 'pointer-events-auto cursor-grab' : 'pointer-events-none'
-          }`}
+          } ${i > 0 ? stackClass : ''}`}
           style={{
-            marginTop: isTopRow ? (i === 0 ? '0' : stackMargin) : undefined,
-            marginBottom: !isTopRow ? (i === 0 ? '0' : stackMargin) : undefined,
             zIndex: i + 1,
             touchAction: canInteract ? 'none' : 'auto',
           }}
@@ -570,15 +579,16 @@ export const Board: React.FC<BoardProps> = ({
   };
 
   return (
+    <>
     <div
-      className={`relative h-full max-h-full aspect-[16/10.5] w-auto max-w-full rounded-xl sm:rounded-2xl p-1.5 sm:p-2.5 shadow-2xl border-2 sm:border-4 transition-colors select-none flex flex-col justify-between shrink-0 touch-none ${themeStyles.rim}`}
+      className={`board-aspect-frame relative rounded-lg sm:rounded-2xl p-1 sm:p-2 md:p-2.5 shadow-2xl border-2 sm:border-4 transition-colors select-none flex flex-col justify-between shrink-0 touch-none ${themeStyles.rim}`}
       style={{
         boxShadow: '0 20px 45px -10px rgba(0,0,0,0.8), inset 0 2px 4px rgba(255,255,255,0.15)',
       }}
     >
       {/* Felt Playing Surface */}
       <div
-        className={`relative flex-1 min-h-0 w-full rounded-lg sm:rounded-xl flex overflow-hidden shadow-inner border border-stone-900/30 touch-none ${themeStyles.felt}`}
+        className={`relative flex-1 min-h-0 w-full rounded-md sm:rounded-xl flex overflow-hidden shadow-inner border border-stone-900/30 touch-none ${themeStyles.felt}`}
       >
         {/* Main Board (Left & Right halves with Center Bar) */}
         <div className="relative flex-1 flex flex-col justify-between h-full">
@@ -600,7 +610,7 @@ export const Board: React.FC<BoardProps> = ({
                   onSelectPoint('bar');
                 }
               }}
-              className={`w-10 sm:w-13 md:w-15 flex flex-col items-center justify-start pt-1.5 sm:pt-2 border-x-2 border-[#1a0c07] relative z-20 transition-all ${
+              className={`board-bar-width flex flex-col items-center justify-start pt-1 sm:pt-2 border-x-2 border-[#1a0c07] relative z-20 transition-all ${
                 themeStyles.rim
               } ${
                 isHumanTurn && currentPlayer === 'black' && board.bar.black > 0
@@ -692,7 +702,7 @@ export const Board: React.FC<BoardProps> = ({
                   onSelectPoint('bar');
                 }
               }}
-              className={`w-10 sm:w-13 md:w-15 flex flex-col items-center justify-end pb-1.5 sm:pb-2 border-x-2 border-[#1a0c07] relative z-20 transition-all ${
+              className={`board-bar-width flex flex-col items-center justify-end pb-1 sm:pb-2 border-x-2 border-[#1a0c07] relative z-20 transition-all ${
                 themeStyles.rim
               } ${
                 isHumanTurn && currentPlayer === 'white' && board.bar.white > 0
@@ -829,7 +839,7 @@ export const Board: React.FC<BoardProps> = ({
             </div>
 
             {/* Central Bar Spacer - Matches the central Bar width exactly */}
-            <div className="w-10 sm:w-13 md:w-15 shrink-0 pointer-events-none" />
+            <div className="board-bar-width shrink-0 pointer-events-none" />
 
             {/* Right Half: Black Player (Computer or Human Player 2) */}
             <div className="flex-1 flex flex-col items-center justify-center">
@@ -903,7 +913,7 @@ export const Board: React.FC<BoardProps> = ({
 
         {/* Bear-Off Trays (Right Side) */}
         <div
-          className={`w-12 sm:w-16 md:w-20 shrink-0 border-l-2 sm:border-l-3 border-stone-900/60 flex flex-col justify-between p-1 sm:p-2 ${
+          className={`board-bearoff-width shrink-0 border-l-2 sm:border-l-3 border-stone-900/60 flex flex-col justify-between p-0.5 sm:p-1.5 md:p-2 ${
             themeStyles.rim
           } ${isAITarget('off') ? 'ring-2 ring-rose-400 bg-rose-950/40' : ''}`}
         >
@@ -996,55 +1006,63 @@ export const Board: React.FC<BoardProps> = ({
           </div>
         </div>
       </div>
-
-      {/* Floating Dragged Checker under user's finger / cursor (Pointer drag) */}
-      {dragState && dragState.isDragging && (
-        <div
-          className="fixed pointer-events-none z-100 -translate-x-1/2 -translate-y-1/2 will-change-transform"
-          style={{
-            left: `${dragState.currentX}px`,
-            top: `${dragState.currentY}px`,
-          }}
-        >
-          <div className="scale-115 drop-shadow-2xl">
-            <Checker
-              player="white"
-              size="md"
-              isSelected={true}
-            />
-          </div>
-        </div>
-      )}
-
-      {/* Floating Dragged Opponent Checker (Animated Drag across the board) */}
-      {aiActiveMove && aiActiveMove.phase === 'dragging' && aiDragCoords && (
-        <motion.div
-          key={`ai-drag-${aiActiveMove.from}-${aiActiveMove.to}-${aiActiveMove.die}`}
-          className="fixed pointer-events-none z-100 -translate-x-1/2 -translate-y-1/2 will-change-transform"
-          initial={{
-            left: `${aiDragCoords.startX}px`,
-            top: `${aiDragCoords.startY}px`,
-            scale: 1.05,
-          }}
-          animate={{
-            left: `${aiDragCoords.endX}px`,
-            top: `${aiDragCoords.endY}px`,
-            scale: [1.05, 1.25, 1.2, 1.05],
-          }}
-          transition={{
-            duration: 0.65,
-            ease: [0.25, 1, 0.5, 1],
-          }}
-        >
-          <div className="scale-115 drop-shadow-[0_22px_28px_rgba(0,0,0,0.9)]">
-            <Checker
-              player={aiActiveMove.player || 'black'}
-              size="md"
-              isSelected={true}
-            />
-          </div>
-        </motion.div>
-      )}
     </div>
+
+    {/* Portaled Floating Drag Overlays so container-type: size never offsets fixed viewport coordinates */}
+    {typeof document !== 'undefined' &&
+      createPortal(
+        <>
+          {/* Floating Dragged Checker under user's finger / cursor (Pointer drag) */}
+          {dragState && dragState.isDragging && (
+            <div
+              className="fixed pointer-events-none z-100 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+              style={{
+                left: `${dragState.currentX}px`,
+                top: `${dragState.currentY}px`,
+              }}
+            >
+              <div className="scale-115 drop-shadow-2xl">
+                <Checker
+                  player={currentPlayer}
+                  size="md"
+                  isSelected={true}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* Floating Dragged Opponent Checker (Animated Drag across the board) */}
+          {aiActiveMove && aiActiveMove.phase === 'dragging' && aiDragCoords && (
+            <motion.div
+              key={`ai-drag-${aiActiveMove.from}-${aiActiveMove.to}-${aiActiveMove.die}`}
+              className="fixed pointer-events-none z-100 -translate-x-1/2 -translate-y-1/2 will-change-transform"
+              initial={{
+                left: `${aiDragCoords.startX}px`,
+                top: `${aiDragCoords.startY}px`,
+                scale: 1.05,
+              }}
+              animate={{
+                left: `${aiDragCoords.endX}px`,
+                top: `${aiDragCoords.endY}px`,
+                scale: [1.05, 1.25, 1.2, 1.05],
+              }}
+              transition={{
+                duration: 0.65,
+                ease: [0.25, 1, 0.5, 1],
+              }}
+            >
+              <div className="scale-115 drop-shadow-[0_22px_28px_rgba(0,0,0,0.9)]">
+                <Checker
+                  player={aiActiveMove.player || 'black'}
+                  size="md"
+                  isSelected={true}
+                />
+              </div>
+            </motion.div>
+          )}
+        </>,
+        document.body
+      )}
+    </>
   );
 };
